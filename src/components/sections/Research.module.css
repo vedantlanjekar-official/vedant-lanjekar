@@ -54,7 +54,7 @@
 .citation {
   padding: 1.25rem;
   border: 1px solid var(--c-line-2);
-  background: rgba(11, 15, 18, 0.5);
+  background: var(--c-surface);
   font-family: var(--f-mono);
 }
 

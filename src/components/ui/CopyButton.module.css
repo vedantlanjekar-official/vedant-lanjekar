@@ -25,9 +25,9 @@
 .btn[data-done] {
   background: var(--c-accent);
   border-color: var(--c-accent);
-  color: var(--c-bg);
+  color: var(--c-accent-ink);
 }
 
 .btn[data-done] :global(.t-mono) {
-  color: var(--c-bg);
+  color: var(--c-accent-ink);
 }

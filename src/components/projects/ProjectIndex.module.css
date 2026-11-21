@@ -22,7 +22,7 @@
   line-height: 0.85;
   letter-spacing: -0.06em;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(128, 227, 197, 0.6);
+  -webkit-text-stroke: 1px var(--c-accent);
   animation: num-in 600ms var(--ease-out);
 }
 
@@ -159,7 +159,7 @@
   z-index: 40;
   width: 320px;
   pointer-events: none;
-  background: rgba(21, 27, 32, 0.96);
+  background: var(--c-surface-3);
   border: 1px solid var(--c-line-2);
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
   opacity: 0;

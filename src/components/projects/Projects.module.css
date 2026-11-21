@@ -30,5 +30,5 @@
 .appTab[aria-selected='true'] {
   background: var(--c-accent);
   border-color: var(--c-accent);
-  color: var(--c-bg);
+  color: var(--c-accent-ink);
 }

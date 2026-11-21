@@ -161,7 +161,7 @@
 }
 
 .statements li[data-active] {
-  background: rgba(128, 227, 197, 0.05);
+  background: var(--c-glow);
   border-top-color: var(--c-accent);
 }
 

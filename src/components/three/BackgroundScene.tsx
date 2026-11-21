@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { pointerState, prefersReducedMotion, scrollState } from '../../lib/motion';
-import { COLORS, seeded, smoothstep } from './shaders';
+import type { Theme } from '../../lib/theme';
+import { getTheme } from '../../lib/theme';
+import { seeded, smoothstep, syncThemeColors, themeColors } from './shaders';
 import styles from './BackgroundScene.module.css';
 
 const DEPTH = 46;
@@ -40,10 +42,11 @@ function Environment({ count }: { count: number }) {
     const fieldGeo = new THREE.BufferGeometry();
     fieldGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     const dot = makeDotTexture();
+    syncThemeColors();
     const fieldMat = new THREE.PointsMaterial({
       size: 0.07,
       map: dot,
-      color: COLORS.silver.clone(),
+      color: themeColors.silver.clone(),
       transparent: true,
       opacity: 0.55,
       depthWrite: false,
@@ -60,7 +63,13 @@ function Environment({ count }: { count: number }) {
     for (let z = -span; z <= span; z += step) lines.push(-span, 0, z, span, 0, z);
     const gridGeo = new THREE.BufferGeometry();
     gridGeo.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
-    const gridMat = new THREE.LineBasicMaterial({ color: COLORS.silver, transparent: true, opacity: 0.11, fog: true, depthWrite: false });
+    const gridMat = new THREE.LineBasicMaterial({
+      color: themeColors.silver.clone(),
+      transparent: true,
+      opacity: 0.11,
+      fog: true,
+      depthWrite: false,
+    });
 
     // Abstract wireframe forms placed along the descent.
     const shapes = [
@@ -77,13 +86,34 @@ function Environment({ count }: { count: number }) {
       speed: 0.04 + (i % 3) * 0.02,
     }));
     shapes.forEach((s) => s.dispose());
-    const formMat = new THREE.LineBasicMaterial({ color: COLORS.ivory, transparent: true, opacity: 0.12, fog: true, depthWrite: false });
+    const formMat = new THREE.LineBasicMaterial({
+      color: themeColors.ivory.clone(),
+      transparent: true,
+      opacity: 0.12,
+      fog: true,
+      depthWrite: false,
+    });
     return { fieldGeo, fieldMat, gridGeo, gridMat, formDefs, formMat, dot };
   }, [count]);
 
   useEffect(() => {
-    scene.fog = new THREE.Fog(COLORS.bg, 5, 20);
+    const apply = (theme: Theme = getTheme()) => {
+      syncThemeColors(theme);
+      const light = theme === 'light';
+      scene.fog = new THREE.Fog(themeColors.bg.getHex(), 5, 20);
+      fieldMat.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+      fieldMat.opacity = light ? 0.28 : 0.55;
+      gridMat.opacity = light ? 0.16 : 0.11;
+      formMat.opacity = light ? 0.18 : 0.12;
+      gridMat.color.copy(themeColors.silver);
+      formMat.color.copy(themeColors.ivory);
+      fieldMat.needsUpdate = true;
+    };
+    apply();
+    const onTheme = (e: Event) => apply((e as CustomEvent<Theme>).detail);
+    window.addEventListener('vl:theme', onTheme);
     return () => {
+      window.removeEventListener('vl:theme', onTheme);
       scene.fog = null;
       fieldGeo.dispose();
       fieldMat.dispose();
@@ -121,8 +151,9 @@ function Environment({ count }: { count: number }) {
 
     // Subtle tint shift: cooler early, faint mint through the middle of the page.
     const mintAmount = 0.12 + 0.3 * Math.sin(progress * Math.PI);
-    tint.copy(COLORS.silver).lerp(COLORS.mint, mintAmount);
+    tint.copy(themeColors.silver).lerp(themeColors.mint, mintAmount);
     fieldMat.color.copy(tint);
+    if (scene.fog instanceof THREE.Fog) scene.fog.color.copy(themeColors.bg);
 
     if (!reduced && field.current) field.current.rotation.y = Math.sin(t * 0.05) * 0.05;
     if (forms.current) {

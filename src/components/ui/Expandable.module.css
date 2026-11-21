@@ -31,7 +31,7 @@
   transform: rotate(45deg);
   border-color: var(--c-accent);
   background: var(--c-accent);
-  color: var(--c-bg);
+  color: var(--c-accent-ink);
 }
 
 .region {

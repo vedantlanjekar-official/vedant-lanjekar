@@ -14,7 +14,7 @@
   padding: clamp(1.5rem, 3vw, 2.25rem);
   border-right: 1px solid var(--c-line);
   border-bottom: 1px solid var(--c-line);
-  background: rgba(11, 15, 18, 0.6);
+  background: var(--c-surface);
   overflow: hidden;
   transition: background-color 500ms;
 }

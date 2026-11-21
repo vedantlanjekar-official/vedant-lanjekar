@@ -166,7 +166,7 @@ a.value:hover {
 .cvPrimary {
   background: var(--c-accent);
   border-color: var(--c-accent);
-  color: var(--c-bg);
+  color: var(--c-accent-ink);
 }
 
 .cvPrimary:hover,

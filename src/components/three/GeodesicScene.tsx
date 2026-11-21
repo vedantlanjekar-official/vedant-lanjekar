@@ -3,7 +3,9 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { prefersReducedMotion } from '../../lib/motion';
-import { COLORS, createNodeMaterial, smoothstep } from './shaders';
+import type { Theme } from '../../lib/theme';
+import { getTheme } from '../../lib/theme';
+import { createNodeMaterial, smoothstep, syncThemeColors, themeColors } from './shaders';
 
 interface Spin {
   vx: number;
@@ -22,7 +24,7 @@ function Geodesic({ spin, hovering }: { spin: React.MutableRefObject<Spin>; hove
   const { camera, gl, pointer } = useThree();
   const reduced = useMemo(prefersReducedMotion, []);
 
-  const { nodes, nodeGeo, nodeMat, edgeGeo, edgeMat, coreGeo, ringGeo } = useMemo(() => {
+  const { nodes, nodeGeo, nodeMat, edgeGeo, edgeMat, coreGeo, ringGeo, coreMat, ringMat } = useMemo(() => {
     const base = mergeVertices(new THREE.IcosahedronGeometry(1.55, 2).deleteAttribute('normal').deleteAttribute('uv'));
     const pos = base.getAttribute('position') as THREE.BufferAttribute;
     const nodes: THREE.Vector3[] = [];
@@ -35,8 +37,9 @@ function Geodesic({ spin, hovering }: { spin: React.MutableRefObject<Spin>; hove
     const nodeMat = createNodeMaterial(Math.min(gl.getPixelRatio(), 1.5));
 
     const edgeGeo = new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(1.55, 2), 1);
+    syncThemeColors();
     const edgeMat = new THREE.LineBasicMaterial({
-      color: COLORS.silver,
+      color: themeColors.silver.clone(),
       transparent: true,
       opacity: 0.32,
       depthWrite: false,
@@ -49,17 +52,47 @@ function Geodesic({ spin, hovering }: { spin: React.MutableRefObject<Spin>; hove
       pts.push(new THREE.Vector3(Math.cos(a) * 2.05, 0, Math.sin(a) * 2.05));
     }
     const ringGeo = new THREE.BufferGeometry().setFromPoints(pts);
+    const coreMat = new THREE.LineBasicMaterial({
+      color: themeColors.mint.clone(),
+      transparent: true,
+      opacity: 0.85,
+      depthWrite: false,
+    });
+    const ringMat = new THREE.LineBasicMaterial({
+      color: themeColors.mint.clone(),
+      transparent: true,
+      opacity: 0.22,
+      depthWrite: false,
+    });
     base.dispose();
-    return { nodes, nodeGeo, nodeMat, edgeGeo, edgeMat, coreGeo, ringGeo };
+    return { nodes, nodeGeo, nodeMat, edgeGeo, edgeMat, coreGeo, ringGeo, coreMat, ringMat };
   }, [gl]);
 
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    const apply = (theme: Theme = getTheme()) => {
+      syncThemeColors(theme);
+      const light = theme === 'light';
+      edgeMat.color.copy(themeColors.silver);
+      edgeMat.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+      edgeMat.opacity = light ? 0.42 : 0.32;
+      edgeMat.needsUpdate = true;
+      coreMat.color.copy(themeColors.mint);
+      ringMat.color.copy(themeColors.mint);
+      nodeMat.uniforms.uColor.value.copy(themeColors.ivory);
+      nodeMat.uniforms.uAccent.value.copy(themeColors.mint);
+      nodeMat.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+      nodeMat.uniforms.uOpacity.value = light ? 0.85 : 1;
+      nodeMat.needsUpdate = true;
+    };
+    apply();
+    const onTheme = (e: Event) => apply((e as CustomEvent<Theme>).detail);
+    window.addEventListener('vl:theme', onTheme);
+    return () => {
+      window.removeEventListener('vl:theme', onTheme);
       [nodeGeo, edgeGeo, coreGeo, ringGeo].forEach((g) => g.dispose());
-      [nodeMat, edgeMat].forEach((m) => m.dispose());
-    },
-    [nodeGeo, edgeGeo, coreGeo, ringGeo, nodeMat, edgeMat],
-  );
+      [nodeMat, edgeMat, coreMat, ringMat].forEach((m) => m.dispose());
+    };
+  }, [nodeGeo, edgeGeo, coreGeo, ringGeo, nodeMat, edgeMat, coreMat, ringMat]);
 
   const glow = useMemo(() => new Float32Array(nodes.length), [nodes]);
   const raycaster = useMemo(() => new THREE.Raycaster(), []);
@@ -124,12 +157,8 @@ function Geodesic({ spin, hovering }: { spin: React.MutableRefObject<Spin>; hove
         <lineSegments geometry={edgeGeo} material={edgeMat} />
         <points geometry={nodeGeo} material={nodeMat} />
       </group>
-      <lineSegments ref={core} geometry={coreGeo}>
-        <lineBasicMaterial color={COLORS.mint} transparent opacity={0.85} depthWrite={false} />
-      </lineSegments>
-      <lineLoop ref={ring} geometry={ringGeo}>
-        <lineBasicMaterial color={COLORS.mint} transparent opacity={0.22} depthWrite={false} />
-      </lineLoop>
+      <lineSegments ref={core} geometry={coreGeo} material={coreMat} />
+      <lineLoop ref={ring} geometry={ringGeo} material={ringMat} />
     </group>
   );
 }

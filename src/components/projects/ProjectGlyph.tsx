@@ -47,7 +47,7 @@ export function ProjectGlyph({ seed, className, animate = true }: { seed: string
   return (
     <svg viewBox="0 0 100 100" className={className} aria-hidden="true" focusable="false">
       {nodes.map((n, i) => (
-        <circle key={i} cx={n.x} cy={n.y} r={0.55} fill="rgba(242,242,237,0.16)" />
+        <circle key={i} cx={n.x} cy={n.y} r={0.55} fill="var(--c-line-2)" />
       ))}
       {links.map(([a, b], i) => (
         <line
@@ -56,7 +56,7 @@ export function ProjectGlyph({ seed, className, animate = true }: { seed: string
           y1={nodes[a].y}
           x2={nodes[b].x}
           y2={nodes[b].y}
-          stroke="rgba(242,242,237,0.38)"
+          stroke="var(--c-line-3)"
           strokeWidth={0.45}
           strokeDasharray={animate ? '20' : undefined}
           strokeDashoffset={animate ? 20 : undefined}
@@ -64,9 +64,25 @@ export function ProjectGlyph({ seed, className, animate = true }: { seed: string
         />
       ))}
       {nodes.map((n, i) =>
-        n.on ? <circle key={`on${i}`} cx={n.x} cy={n.y} r={i === hub ? 2.2 : 1.1} fill={i === hub ? '#80E3C5' : '#F2F2ED'} /> : null,
+        n.on ? (
+          <circle
+            key={`on${i}`}
+            cx={n.x}
+            cy={n.y}
+            r={i === hub ? 2.2 : 1.1}
+            fill={i === hub ? 'var(--c-accent)' : 'var(--c-text)'}
+          />
+        ) : null,
       )}
-      <circle cx={nodes[hub].x} cy={nodes[hub].y} r={5} fill="none" stroke="#80E3C5" strokeOpacity={0.5} strokeWidth={0.4} />
+      <circle
+        cx={nodes[hub].x}
+        cy={nodes[hub].y}
+        r={5}
+        fill="none"
+        stroke="var(--c-accent)"
+        strokeOpacity={0.5}
+        strokeWidth={0.4}
+      />
     </svg>
   );
 }

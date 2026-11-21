@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { Building2, Droplet, Leaf } from 'lucide-react';
 import { leadership } from '../../data/personal';
 import { leadershipImages, socialActivityImages } from '../../data/media';
+import { canParallax, gsap, isFinePointer, prefersReducedMotion } from '../../lib/motion';
 import { Section, SectionHeader } from '../layout/Section';
 import { ClipReveal, MaskText, Reveal } from '../interactions/Reveal';
 import { ImageViewer } from '../ui/ImageViewer';
@@ -13,67 +14,111 @@ const bloodCount = socialActivityImages.filter((c) => isBlood(c.caption)).length
 const roleCerts = leadership.flatMap((l) => leadershipImages[l.num] ?? []);
 
 export function Leadership() {
+  const list = useRef<HTMLOListElement>(null);
   const [viewer, setViewer] = useState<number | null>(null);
   const [roleViewer, setRoleViewer] = useState<number | null>(null);
+
+  useLayoutEffect(() => {
+    if (!list.current || prefersReducedMotion() || !canParallax()) return;
+    const fill = list.current.querySelector<HTMLElement>(`.${styles.railFill}`);
+    if (!fill) return;
+    const tween = gsap.fromTo(
+      fill,
+      { scaleY: 0 },
+      {
+        scaleY: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: list.current,
+          start: 'top 65%',
+          end: 'bottom 70%',
+          scrub: true,
+        },
+      },
+    );
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, []);
+
+  const onPointer = (e: ReactPointerEvent<HTMLElement>) => {
+    if (!isFinePointer()) return;
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', `${((e.clientX - r.left) / r.width) * 100}%`);
+    el.style.setProperty('--my', `${((e.clientY - r.top) / r.height) * 100}%`);
+  };
+
   return (
     <Section id="leadership" tone="raised">
       <SectionHeader id="leadership" layout="split" />
 
-      <ol className={styles.roles}>
+      <ol ref={list} className={styles.roles}>
+        <div className={styles.rail} aria-hidden="true">
+          <div className={styles.railFill} />
+        </div>
+
         {leadership.map((l) => {
           const cert = leadershipImages[l.num]?.[0];
           const [from, to] = l.duration.split('–');
           return (
             <Reveal as="li" key={l.num} className={styles.role}>
-              <span className={styles.dot} aria-hidden="true" />
-              <div className={styles.when}>
-                <span className={styles.num}>{l.num}</span>
-                <span className={styles.years}>
-                  <span>{from}</span>
-                  {to && (
-                    <>
-                      <span className={styles.yearsDash} aria-hidden="true">
-                        –
+              <div className={styles.roleInner} onPointerMove={onPointer}>
+                <span className={styles.dot} aria-hidden="true" />
+                <div className={styles.when}>
+                  <span className={styles.num}>{l.num}</span>
+                  <span className={styles.years}>
+                    <span>{from}</span>
+                    {to && (
+                      <>
+                        <span className={styles.yearsDash} aria-hidden="true">
+                          –
+                        </span>
+                        <span>{to}</span>
+                      </>
+                    )}
+                  </span>
+                </div>
+
+                <div className={styles.body}>
+                  <h3 className={styles.designation}>
+                    <MaskText>{l.designation}</MaskText>
+                  </h3>
+                  <p className={styles.org}>
+                    <Building2 size={14} aria-hidden="true" />
+                    {l.organization}
+                  </p>
+                  <h4 className={s.label}>Key Responsibilities</h4>
+                  <ul className={`${s.bullets} ${styles.duties}`}>
+                    {l.responsibilities.map((r) => (
+                      <li key={r}>{r}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                {cert && (
+                  <ClipReveal className={styles.roleCertWrap}>
+                    <button
+                      type="button"
+                      className={styles.roleCert}
+                      onClick={() => setRoleViewer(roleCerts.indexOf(cert))}
+                      aria-label={`View certificate: ${cert.title}`}
+                    >
+                      <span className={styles.roleFrame}>
+                        <img
+                          src={cert.image.thumb}
+                          alt=""
+                          width={cert.image.w}
+                          height={cert.image.h}
+                          loading="lazy"
+                          decoding="async"
+                        />
                       </span>
-                      <span>{to}</span>
-                    </>
-                  )}
-                </span>
+                    </button>
+                  </ClipReveal>
+                )}
               </div>
-
-              <div className={styles.body}>
-                <h3 className={styles.designation}>
-                  <MaskText>{l.designation}</MaskText>
-                </h3>
-                <p className={styles.org}>
-                  <Building2 size={14} aria-hidden="true" />
-                  {l.organization}
-                </p>
-                <h4 className={s.label}>Key Responsibilities</h4>
-                <ul className={`${s.bullets} ${styles.duties}`}>
-                  {l.responsibilities.map((r) => (
-                    <li key={r}>{r}</li>
-                  ))}
-                </ul>
-              </div>
-
-              {cert && (
-                <ClipReveal>
-                  <button
-                    type="button"
-                    className={styles.roleCert}
-                    onClick={() => setRoleViewer(roleCerts.indexOf(cert))}
-                    aria-label={`View certificate: ${cert.title}`}
-                  >
-                    <span className={styles.roleFrame}>
-                      <img src={cert.image.thumb} alt="" width={cert.image.w} height={cert.image.h} loading="lazy" decoding="async" />
-                    </span>
-                    <span className={styles.roleCap}>
-                      <span className={styles.roleCapTitle}>{cert.title}</span>
-                    </span>
-                  </button>
-                </ClipReveal>
-              )}
             </Reveal>
           );
         })}
@@ -104,6 +149,7 @@ export function Leadership() {
                   type="button"
                   className={styles.socialCard}
                   onClick={() => setViewer(i)}
+                  onPointerMove={onPointer}
                   aria-label={`View certificate: ${c.title} — ${c.caption}`}
                 >
                   <ClipReveal as="span" className={styles.socialFrame} delay={(i % 4) * 40}>

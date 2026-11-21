@@ -7,7 +7,7 @@
 .block {
   padding: 1.25rem 1.35rem 1.4rem;
   border: 1px solid var(--c-line);
-  background: rgba(11, 15, 18, 0.45);
+  background: var(--c-surface);
   transition:
     border-color 400ms,
     background-color 400ms,
@@ -16,7 +16,7 @@
 
 .block:hover {
   border-color: var(--c-line-3);
-  background: rgba(21, 27, 32, 0.7);
+  background: var(--c-surface-2);
 }
 
 .grid:hover .block:not(:hover) {

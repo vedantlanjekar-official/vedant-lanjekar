@@ -20,6 +20,7 @@ import { Contact } from './components/sections/Contact';
 import { References } from './components/sections/References';
 import { getLenis, initSmoothScroll, setLoadingLock, ScrollTrigger } from './lib/motion';
 import { useReducedMotion } from './hooks/useReducedMotion';
+import { useTheme } from './hooks/useTheme';
 import { hasWebGL } from './lib/webgl';
 
 import { Gallery } from './components/gallery/Gallery';
@@ -28,6 +29,7 @@ const BackgroundScene = lazy(() => import('./components/three/BackgroundScene'))
 
 export default function App() {
   useReducedMotion();
+  useTheme();
   const [started, setStarted] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [webgl] = useState(hasWebGL);

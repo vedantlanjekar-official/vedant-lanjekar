@@ -57,7 +57,7 @@
   height: auto;
   aspect-ratio: 1;
   border: 1px solid var(--c-line);
-  background: rgba(21, 27, 32, 0.6);
+  background: var(--c-surface-2);
 }
 
 .grid {
@@ -77,7 +77,7 @@
   gap: 1.35rem;
   padding: 1.5rem;
   border: 1px solid var(--c-line);
-  background: rgba(21, 27, 32, 0.5);
+  background: var(--c-surface);
 }
 
 .facts dt {
@@ -373,11 +373,11 @@
 
 .linkBtn {
   background: var(--c-accent);
-  color: var(--c-bg);
+  color: var(--c-accent-ink);
 }
 
 .linkBtn :global(.t-mono) {
-  color: var(--c-bg);
+  color: var(--c-accent-ink);
 }
 
 .linkBtn:hover {

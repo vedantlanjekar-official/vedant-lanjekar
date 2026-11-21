@@ -16,7 +16,7 @@
 .num {
   font-family: var(--f-mono);
   font-size: var(--fs-small);
-  color: var(--c-bg);
+  color: var(--c-accent-ink);
   background: var(--c-accent);
   padding: 0.2rem 0.5rem;
 }
@@ -80,11 +80,11 @@
 
 .primary {
   background: var(--c-text);
-  color: var(--c-bg);
+  color: var(--c-accent-ink);
 }
 
 .primary :global(.t-mono) {
-  color: var(--c-bg);
+  color: var(--c-accent-ink);
 }
 
 .primary:hover {
@@ -136,7 +136,7 @@
 }
 
 .spoke {
-  stroke: rgba(242, 242, 237, 0.14);
+  stroke: var(--c-line);
   stroke-width: 1;
   transition: stroke 300ms;
 }
@@ -156,7 +156,7 @@
 }
 
 .hubRing {
-  fill: rgba(11, 15, 18, 0.9);
+  fill: var(--c-panel);
   stroke: var(--c-accent);
   stroke-opacity: 0.7;
 }
@@ -197,7 +197,7 @@
   align-items: center;
   gap: 0.7rem;
   padding: 0.35rem 0.75rem 0.35rem 0.35rem;
-  background: rgba(11, 15, 18, 0.88);
+  background: var(--c-panel);
   border: 1px solid var(--c-line-2);
   text-align: left;
   white-space: nowrap;
@@ -211,7 +211,7 @@
 .node[data-on] {
   border-color: var(--c-accent);
   transform: translate(-50%, -50%) scale(1.06);
-  background: rgba(21, 27, 32, 0.95);
+  background: var(--c-surface-3);
   z-index: 2;
 }
 
@@ -233,7 +233,7 @@
 
 .node[data-on] .nodeDot {
   background: var(--c-accent);
-  color: var(--c-bg);
+  color: var(--c-accent-ink);
 }
 
 .nodeText {

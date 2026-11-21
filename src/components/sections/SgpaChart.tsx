@@ -83,8 +83,8 @@ export function SgpaChart({ data }: Props) {
         <svg viewBox={`0 0 ${W} ${H}`} className={styles.svg} aria-hidden="true">
           <defs>
             <linearGradient id="sgpaArea" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#80E3C5" stopOpacity="0.22" />
-              <stop offset="1" stopColor="#80E3C5" stopOpacity="0" />
+              <stop offset="0" stopColor="var(--c-accent)" stopOpacity="0.22" />
+              <stop offset="1" stopColor="var(--c-accent)" stopOpacity="0" />
             </linearGradient>
           </defs>
 

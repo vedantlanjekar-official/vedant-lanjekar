@@ -30,6 +30,7 @@ import { sectionById, sections } from '../../data/sections';
 import { contact } from '../../data/contact';
 import { useActiveSection } from '../../hooks/useActiveSection';
 import { lockScroll, scrollState, scrollToId } from '../../lib/motion';
+import { ThemeToggle } from './ThemeToggle';
 import styles from './Navigation.module.css';
 
 const IDS = sections.map((s) => s.id);
@@ -131,6 +132,7 @@ export function Navigation({ visible }: { visible: boolean }) {
     <>
       <header className={styles.bar} data-visible={visible || undefined} data-scrolled={scrolled || undefined} data-open={open || undefined}>
         <div className={styles.actions}>
+          <ThemeToggle />
           <button
             ref={toggleRef}
             type="button"

@@ -14,6 +14,21 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" as="image" href="/media/portrait/hero-section-thumb.webp" type="image/webp" fetchpriority="high" />
+    <script>
+      (function () {
+        try {
+          var k = 'vl-theme';
+          var s = localStorage.getItem(k);
+          var t = s === 'light' || s === 'dark' ? s : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+          document.documentElement.dataset.theme = t;
+          document.documentElement.style.colorScheme = t;
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m) m.setAttribute('content', t === 'light' ? '#F4EFE6' : '#0B0F12');
+        } catch (e) {
+          document.documentElement.dataset.theme = 'dark';
+        }
+      })();
+    </script>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -53,6 +68,7 @@
     <meta name="twitter:image" content="https://vedant-lanjekar.vercel.app/og-image.jpg" />
     <style>
       html,body{background:#0B0F12;}
+      html[data-theme='light'],html[data-theme='light'] body{background:#F4EFE6;}
     </style>
   </head>
   <body class="is-loading">

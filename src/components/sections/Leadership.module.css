@@ -1,4 +1,4 @@
-/* Role timeline */
+/* Role timeline — certificate photo stays on the right */
 
 .roles {
   --rail: 1.25rem;
@@ -6,35 +6,62 @@
   border-top: 1px solid var(--c-line-2);
 }
 
-.roles::before {
-  content: '';
+.rail {
   position: absolute;
   top: 0;
   bottom: 0;
   left: calc(var(--rail) / 2);
   width: 1px;
-  background: linear-gradient(to bottom, var(--c-accent), var(--c-line-2) 40%, var(--c-line) 100%);
+  background: var(--c-line);
+  pointer-events: none;
+}
+
+.railFill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, var(--c-accent), color-mix(in srgb, var(--c-accent) 35%, var(--c-line)));
+  transform-origin: top;
+  transform: scaleY(0);
 }
 
 .role {
   position: relative;
+  padding: 0;
+  border-bottom: 1px solid var(--c-line);
+  list-style: none;
+}
+
+.roleInner {
+  --mx: 50%;
+  --my: 40%;
+  position: relative;
   display: grid;
-  grid-template-columns: 9.5rem minmax(0, 1fr) minmax(0, 320px);
+  grid-template-columns: 9.5rem minmax(0, 1fr) minmax(180px, 260px);
   grid-template-areas: 'when body cert';
-  gap: clamp(1.25rem, 3vw, 3rem);
+  gap: clamp(1.25rem, 3vw, 2.75rem);
   align-items: start;
   padding: clamp(1.75rem, 3vw, 2.5rem) 0 clamp(1.75rem, 3vw, 2.5rem) calc(var(--rail) + clamp(1rem, 2vw, 1.75rem));
-  border-bottom: 1px solid var(--c-line);
   transition: background-color 400ms;
 }
 
-.role:not(:has(> .roleCert)) {
+.roleInner:not(:has(.roleCertWrap)) {
   grid-template-columns: 9.5rem minmax(0, 1fr);
   grid-template-areas: 'when body';
 }
 
-.role:hover {
-  background: linear-gradient(90deg, rgba(128, 227, 197, 0.04), transparent 70%);
+.roleInner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(520px circle at var(--mx) var(--my), var(--c-accent-dim), transparent 55%);
+  opacity: 0;
+  transition: opacity 350ms;
+  pointer-events: none;
+}
+
+.roleInner:hover::before,
+.roleInner:focus-within::before {
+  opacity: 1;
 }
 
 .dot {
@@ -45,14 +72,15 @@
   height: 11px;
   border: 1px solid var(--c-accent);
   background: var(--c-bg);
+  z-index: 1;
   transition:
     background-color 300ms,
     box-shadow 300ms;
 }
 
-.role:hover .dot {
+.roleInner:hover .dot {
   background: var(--c-accent);
-  box-shadow: 0 0 12px rgba(128, 227, 197, 0.6);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--c-accent) 55%, transparent);
 }
 
 .when {
@@ -126,15 +154,20 @@
   font-size: var(--fs-small);
 }
 
-/* Certificate */
+/* Certificate — photo only, right column */
+
+.roleCertWrap {
+  grid-area: cert;
+  width: 100%;
+  justify-self: stretch;
+}
 
 .roleCert {
-  grid-area: cert;
-  display: grid;
+  display: block;
   width: 100%;
   text-align: left;
   border: 1px solid var(--c-line-2);
-  background: rgba(11, 15, 18, 0.6);
+  background: var(--c-surface);
   transition:
     border-color 300ms,
     transform 500ms var(--ease-out);
@@ -143,7 +176,7 @@
 .roleCert:hover,
 .roleCert:focus-visible {
   border-color: var(--c-accent);
-  transform: translateY(-4px);
+  transform: translateY(-3px);
 }
 
 .roleFrame {
@@ -153,9 +186,8 @@
   aspect-ratio: 4 / 3;
   padding: 0.75rem;
   background:
-    radial-gradient(circle at 50% 40%, rgba(128, 227, 197, 0.06), transparent 70%),
+    radial-gradient(circle at 50% 40%, var(--c-accent-dim), transparent 70%),
     var(--c-bg-2);
-  border-bottom: 1px solid var(--c-line-2);
   overflow: hidden;
 }
 
@@ -169,8 +201,8 @@
   width: auto;
   height: auto;
   object-fit: contain;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  filter: grayscale(0.3) brightness(0.92);
+  box-shadow: var(--shadow-soft);
+  filter: grayscale(0.25) brightness(0.94);
   transition:
     filter 400ms,
     transform 600ms var(--ease-out);
@@ -182,35 +214,25 @@
   transform: scale(1.04);
 }
 
-.roleCap {
-  display: grid;
-  gap: 0.5rem;
-  padding: 0.85rem 1rem 0.95rem;
-}
-
-.roleCapTitle {
-  font-size: var(--fs-small);
-  line-height: 1.45;
-  color: var(--c-text);
-}
-
+/* Tablet: keep photo under body (right of years), never under the year column alone */
 @media (max-width: 1100px) {
-  .role,
-  .role:not(:has(> .roleCert)) {
+  .roleInner,
+  .roleInner:not(:has(.roleCertWrap)) {
     grid-template-columns: 8rem minmax(0, 1fr);
     grid-template-areas:
       'when body'
-      'when cert';
+      '. cert';
   }
 
-  .roleCert {
-    max-width: 360px;
+  .roleCertWrap {
+    max-width: 320px;
+    justify-self: end;
   }
 }
 
-@media (max-width: 640px) {
-  .role,
-  .role:not(:has(> .roleCert)) {
+@media (max-width: 720px) {
+  .roleInner,
+  .roleInner:not(:has(.roleCertWrap)) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'when'
@@ -230,7 +252,14 @@
     margin: 0;
     align-self: center;
   }
+
+  .roleCertWrap {
+    max-width: none;
+    width: min(100%, 360px);
+  }
 }
+
+/* Social activity */
 
 .social {
   margin-top: clamp(3.5rem, 7vw, 6rem);
@@ -294,16 +323,35 @@
 }
 
 .socialCard {
+  --mx: 50%;
+  --my: 40%;
+  position: relative;
   display: flex;
   flex-direction: column;
   width: 100%;
   text-align: left;
   border: 1px solid var(--c-line-2);
-  background: rgba(11, 15, 18, 0.6);
+  background: var(--c-surface);
+  overflow: hidden;
   transition:
     border-color 300ms,
     background-color 300ms,
     transform 500ms var(--ease-out);
+}
+
+.socialCard::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(280px circle at var(--mx) var(--my), var(--c-accent-dim), transparent 60%);
+  opacity: 0;
+  transition: opacity 350ms;
+  pointer-events: none;
+}
+
+.socialCard:hover::before,
+.socialCard:focus-visible::before {
+  opacity: 1;
 }
 
 .socialCard:hover,
@@ -314,13 +362,15 @@
 }
 
 .socialFrame {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   aspect-ratio: 4 / 3;
   padding: 0.75rem;
   background:
-    radial-gradient(circle at 50% 40%, rgba(128, 227, 197, 0.06), transparent 70%),
+    radial-gradient(circle at 50% 40%, var(--c-accent-dim), transparent 70%),
     var(--c-bg-2);
   border-bottom: 1px solid var(--c-line-2);
   overflow: hidden;
@@ -336,7 +386,7 @@
   width: auto;
   height: auto;
   object-fit: contain;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--shadow-soft);
   filter: grayscale(0.3) brightness(0.92);
   transition:
     filter 400ms,
@@ -350,6 +400,8 @@
 }
 
 .socialBody {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
@@ -379,13 +431,13 @@
 }
 
 .socialType[data-type='blood'] {
-  color: #e8828a;
-  border-color: rgba(232, 130, 138, 0.35);
+  color: #c45b66;
+  border-color: rgba(196, 91, 102, 0.35);
 }
 
 .socialType[data-type='community'] {
   color: var(--c-accent);
-  border-color: rgba(128, 227, 197, 0.35);
+  border-color: color-mix(in srgb, var(--c-accent) 45%, transparent);
 }
 
 .socialType :global(.t-mono) {
@@ -426,5 +478,14 @@
 @media (max-width: 480px) {
   .socialGrid {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roleInner::before,
+  .socialCard::before,
+  .roleCert,
+  .socialCard {
+    transition: none;
   }
 }

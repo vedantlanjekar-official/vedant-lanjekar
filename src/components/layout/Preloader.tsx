@@ -88,6 +88,18 @@ export function Preloader({ onExit, onDone }: { onExit: () => void; onDone: () =
     ctx.scale(dpr, dpr);
     let raf = 0;
     const t0 = performance.now();
+    const css = getComputedStyle(document.documentElement);
+    const accent = css.getPropertyValue('--c-accent').trim() || '#80e3c5';
+    const ink = css.getPropertyValue('--c-text').trim() || '#f2f2ed';
+    const toRgb = (hex: string) => {
+      const h = hex.replace('#', '');
+      if (h.length === 6) {
+        return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)] as const;
+      }
+      return [128, 227, 197] as const;
+    };
+    const [ar, ag, ab] = toRgb(accent.startsWith('#') ? accent : '#80e3c5');
+    const [ir, ig, ib] = toRgb(ink.startsWith('#') ? ink : '#f2f2ed');
     const draw = () => {
       const t = (performance.now() - t0) / 1000;
       const a = reduced.current ? 0.6 : t * 0.45;
@@ -103,7 +115,7 @@ export function Preloader({ onExit, onDone }: { onExit: () => void; onDone: () =
       });
       for (const [i, j] of EDGES) {
         const depth = (pts[i][2] + pts[j][2]) / 2;
-        ctx.strokeStyle = `rgba(128, 227, 197, ${0.18 + (depth + 1.7) * 0.14})`;
+        ctx.strokeStyle = `rgba(${ar}, ${ag}, ${ab}, ${0.18 + (depth + 1.7) * 0.14})`;
         ctx.lineWidth = 0.8;
         ctx.beginPath();
         ctx.moveTo(pts[i][0], pts[i][1]);
@@ -111,7 +123,7 @@ export function Preloader({ onExit, onDone }: { onExit: () => void; onDone: () =
         ctx.stroke();
       }
       for (const [x, y, z] of pts) {
-        ctx.fillStyle = `rgba(242, 242, 237, ${0.35 + (z + 1.7) * 0.2})`;
+        ctx.fillStyle = `rgba(${ir}, ${ig}, ${ib}, ${0.35 + (z + 1.7) * 0.2})`;
         ctx.beginPath();
         ctx.arc(x, y, 1.6, 0, Math.PI * 2);
         ctx.fill();

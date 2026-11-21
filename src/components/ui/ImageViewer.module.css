@@ -4,7 +4,7 @@
   z-index: var(--z-modal);
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  background: rgba(8, 11, 13, 0.96);
+  background: var(--c-overlay-strong);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   animation: fade 400ms var(--ease-out);

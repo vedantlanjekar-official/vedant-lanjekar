@@ -89,7 +89,7 @@
 
 .nameLine:last-child > span {
   color: transparent;
-  -webkit-text-stroke: 1px rgba(242, 242, 237, 0.72);
+  -webkit-text-stroke: 1px var(--c-stroke-text);
 }
 
 
@@ -148,7 +148,7 @@
   height: 50px;
   border: 1px solid var(--c-line-3);
   color: var(--c-text);
-  background: rgba(11, 15, 18, 0.35);
+  background: var(--c-hero-veil);
   transition:
     background-color var(--dur-fast),
     color var(--dur-fast),
@@ -159,7 +159,7 @@
 .iconLink:focus-visible {
   background: var(--c-accent);
   border-color: var(--c-accent);
-  color: var(--c-bg);
+  color: var(--c-accent-ink);
 }
 
 .cvLink {
@@ -170,7 +170,7 @@
   padding: 0 1.2rem;
   border: 1px solid var(--c-accent);
   background: var(--c-accent);
-  color: var(--c-bg);
+  color: var(--c-accent-ink);
   transition:
     background-color var(--dur-fast),
     color var(--dur-fast);

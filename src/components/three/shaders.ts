@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getTheme, type Theme } from '../../lib/theme';
 
 export const COLORS = {
   ivory: new THREE.Color('#F2F2ED'),
@@ -6,6 +7,32 @@ export const COLORS = {
   mint: new THREE.Color('#80E3C5'),
   bg: new THREE.Color('#0B0F12'),
 };
+
+const LIGHT = {
+  ivory: new THREE.Color('#1A1612'),
+  silver: new THREE.Color('#7A7164'),
+  mint: new THREE.Color('#6B5744'),
+  bg: new THREE.Color('#F4EFE6'),
+};
+
+/** Mutable palette kept in sync with `data-theme` for WebGL materials. */
+export const themeColors = {
+  ivory: COLORS.ivory.clone(),
+  silver: COLORS.silver.clone(),
+  mint: COLORS.mint.clone(),
+  bg: COLORS.bg.clone(),
+};
+
+export function syncThemeColors(theme: Theme = getTheme()) {
+  const src = theme === 'light' ? LIGHT : COLORS;
+  themeColors.ivory.copy(src.ivory);
+  themeColors.silver.copy(src.silver);
+  themeColors.mint.copy(src.mint);
+  themeColors.bg.copy(src.bg);
+  return themeColors;
+}
+
+syncThemeColors();
 
 /** Soft round points with per-vertex glow and size; additive. */
 export function createNodeMaterial(pixelRatio: number) {
@@ -17,8 +44,8 @@ export function createNodeMaterial(pixelRatio: number) {
       uPixelRatio: { value: pixelRatio },
       uOpacity: { value: 1 },
       uScale: { value: 1 },
-      uColor: { value: COLORS.ivory.clone() },
-      uAccent: { value: COLORS.mint.clone() },
+      uColor: { value: themeColors.ivory.clone() },
+      uAccent: { value: themeColors.mint.clone() },
     },
     vertexShader: /* glsl */ `
       attribute float aGlow;

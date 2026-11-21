@@ -20,7 +20,7 @@
 }
 
 .tab:hover {
-  background: rgba(21, 27, 32, 0.6);
+  background: var(--c-surface-2);
 }
 
 .tab[aria-selected='true'] {
@@ -274,7 +274,7 @@
   margin-top: 1rem;
   padding: 0.9rem 1rem;
   border-left: 2px solid var(--c-accent);
-  background: rgba(128, 227, 197, 0.05);
+  background: var(--c-glow);
   font-size: var(--fs-small);
   line-height: 1.6;
   color: var(--c-text-2);
