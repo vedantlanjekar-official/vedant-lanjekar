@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { gsap, prefersReducedMotion } from '../../lib/motion';
 import styles from './SgpaChart.module.css';
 
 interface Props {
@@ -18,20 +19,37 @@ export function SgpaChart({ data }: Props) {
   const [drawn, setDrawn] = useState(false);
   const root = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = root.current;
     if (!el) return;
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          setDrawn(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.3 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
+    if (prefersReducedMotion()) {
+      setDrawn(true);
+      return;
+    }
+    const lineEl = el.querySelector(`.${styles.line}`);
+    const areaEl = el.querySelector(`.${styles.area}`);
+    const points = el.querySelectorAll(`.${styles.point}`);
+    const ctx = gsap.context(() => {
+      if (lineEl) gsap.set(lineEl, { strokeDasharray: 1, strokeDashoffset: 1 });
+      if (areaEl) gsap.set(areaEl, { opacity: 0 });
+      if (points.length) gsap.set(points, { opacity: 0, scale: 0.6, transformOrigin: 'center' });
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 75%',
+          end: 'top 35%',
+          scrub: 0.55,
+          invalidateOnRefresh: true,
+          onEnter: () => setDrawn(true),
+          onEnterBack: () => setDrawn(true),
+        },
+      });
+      if (lineEl) tl.to(lineEl, { strokeDashoffset: 0, ease: 'none', duration: 1 }, 0);
+      if (areaEl) tl.to(areaEl, { opacity: 1, ease: 'none', duration: 0.6 }, 0.35);
+      if (points.length) tl.to(points, { opacity: 1, scale: 1, stagger: 0.08, ease: 'none', duration: 0.4 }, 0.45);
+    }, el);
+    return () => ctx.revert();
   }, []);
 
   const innerW = W - PAD.left - PAD.right;

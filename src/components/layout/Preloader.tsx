@@ -4,8 +4,8 @@ import { prefersReducedMotion } from '../../lib/motion';
 import styles from './Preloader.module.css';
 
 const WORDS = ['Build', 'with', 'Vedant', 'Lanjekar'];
-const MIN_MS = 1500;
-const MAX_MS = 3200;
+const MIN_MS = 1200;
+const MAX_MS = 2600;
 
 // Icosahedron geometry for the 2D wireframe projection.
 const T = (1 + Math.sqrt(5)) / 2;

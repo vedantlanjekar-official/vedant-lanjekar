@@ -12,7 +12,6 @@
     border-color 400ms,
     background-color 400ms,
     opacity 400ms;
-  animation: block-in 500ms var(--ease-out) both;
 }
 
 .block:hover {
@@ -72,8 +71,6 @@
     color 250ms,
     transform 350ms var(--ease-out),
     box-shadow 350ms;
-  animation: item-in 450ms var(--ease-out) both;
-  animation-delay: calc(var(--i) * 18ms);
 }
 
 .item:hover {
@@ -105,20 +102,6 @@
 
 .item[data-wordmark]:hover .itemName {
   color: var(--c-accent);
-}
-
-@keyframes block-in {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-}
-
-@keyframes item-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
 }
 
 @media (max-width: 800px) {

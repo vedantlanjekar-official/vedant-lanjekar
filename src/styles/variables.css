@@ -34,9 +34,17 @@
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-fast: 240ms;
   --dur-med: 600ms;
   --dur-slow: 1100ms;
+  --dur-hero: 1400ms;
+  --reveal-y: 36px;
+  --reveal-y-sm: 20px;
+  --stagger-sm: 0.06s;
+  --stagger-md: 0.1s;
+  --scrub-lag: 0.65;
 
   --nav-h: 64px;
   --z-bg: 0;

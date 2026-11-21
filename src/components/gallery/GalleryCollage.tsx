@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, type CSSProperties, type FocusEvent } from 'react';
 import { Maximize2 } from 'lucide-react';
 import type { GalleryCollection } from '../../data/media';
-import { getLenis, gsap, ScrollTrigger } from '../../lib/motion';
+import { getLenis, gsap, scrollState, ScrollTrigger } from '../../lib/motion';
 import styles from './GalleryCollage.module.css';
 
 interface Props {
@@ -87,12 +87,17 @@ export function GalleryCollage({ collections, onOpen }: Props) {
               invalidateOnRefresh: true,
               onUpdate: (self) => {
                 if (fill.current) fill.current.style.transform = `scaleX(${self.progress})`;
+                // Mild velocity skew — capped so it stays elegant, not dizzying.
+                const skew = Math.max(-1.6, Math.min(1.6, scrollState.velocity * 0.012));
+                gsap.set(rail, { skewX: skew, force3D: true });
                 if (!current.current) return;
                 const mid = -(gsap.getProperty(rail, 'x') as number) + root.clientWidth / 2;
                 let name = layout[0]?.name ?? '';
                 for (const g of groups) if (g.offsetLeft <= mid) name = g.dataset.name ?? name;
                 if (current.current.textContent !== name) current.current.textContent = name;
               },
+              onLeave: () => gsap.set(rail, { skewX: 0 }),
+              onLeaveBack: () => gsap.set(rail, { skewX: 0 }),
             },
           });
           trigger.current = tween.scrollTrigger ?? null;

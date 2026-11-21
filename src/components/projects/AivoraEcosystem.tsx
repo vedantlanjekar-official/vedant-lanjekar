@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { Project } from '../../data/projects';
-import { gsap, prefersReducedMotion } from '../../lib/motion';
+import { canPin, gsap, prefersReducedMotion } from '../../lib/motion';
 import { MaskText, Reveal } from '../interactions/Reveal';
+import { Magnetic } from '../interactions/Magnetic';
 import { ExtLink } from '../ui/ExtLink';
 import styles from './AivoraEcosystem.module.css';
 
@@ -35,14 +36,52 @@ export function AivoraEcosystem({ project, onOpenProject, onOpenApp }: Props) {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         map.current,
-        { rotate: -6, scale: 0.92 },
+        { rotate: -8, scale: 0.9, opacity: 0.55 },
         {
           rotate: 0,
           scale: 1,
+          opacity: 1,
           ease: 'none',
-          scrollTrigger: { trigger: wrap.current, start: 'top bottom', end: 'center center', scrub: true },
+          scrollTrigger: {
+            trigger: wrap.current,
+            start: 'top bottom',
+            end: 'center center',
+            scrub: 0.7,
+            invalidateOnRefresh: true,
+          },
         },
       );
+      if (canPin() && wrap.current && map.current) {
+        gsap.to(map.current, {
+          yPercent: -4,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: wrap.current,
+            start: 'top 20%',
+            end: 'bottom 60%',
+            scrub: 0.5,
+            invalidateOnRefresh: true,
+          },
+        });
+      }
+      const nodes = map.current?.querySelectorAll('[data-node]');
+      if (nodes?.length) {
+        gsap.fromTo(
+          nodes,
+          { scale: 0.7, opacity: 0 },
+          {
+            scale: 1,
+            opacity: 1,
+            stagger: 0.06,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: map.current,
+              start: 'top 70%',
+              once: true,
+            },
+          },
+        );
+      }
     });
     return () => ctx.revert();
   }, []);
@@ -80,10 +119,12 @@ export function AivoraEcosystem({ project, onOpenProject, onOpenApp }: Props) {
           {project.overview[0]}
         </Reveal>
         <Reveal delay={240} className={styles.actions}>
-          <button type="button" className={styles.primary} onClick={onOpenProject}>
-            <span className="t-mono">Open full project</span>
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </button>
+          <Magnetic strength={7}>
+            <button type="button" className={styles.primary} onClick={onOpenProject}>
+              <span className="t-mono">Open full project</span>
+              <ArrowUpRight size={16} aria-hidden="true" />
+            </button>
+          </Magnetic>
           <ExtLink href={project.ecosystem!.mainPlatform} className={styles.secondary}>
             <span className="t-mono">Main platform</span>
           </ExtLink>
@@ -127,6 +168,7 @@ export function AivoraEcosystem({ project, onOpenProject, onOpenApp }: Props) {
               key={a.name}
               type="button"
               className={styles.node}
+              data-node=""
               style={{ left: `${(pts[i].x / W) * 100}%`, top: `${(pts[i].y / H) * 100}%` }}
               onMouseEnter={() => setHover(i)}
               onMouseLeave={() => setHover(null)}

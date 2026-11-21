@@ -70,16 +70,20 @@ export function Contact() {
           <span className={styles.cvMeta}>PDF</span>
         </span>
         <span className={styles.cvActions}>
-          <a href={cv.href} target="_blank" rel="noopener noreferrer" className={styles.cvBtn}>
-            <Eye size={15} aria-hidden="true" />
-            <span className="t-mono">View</span>
-            <span className="sr-only">CV (opens in a new tab)</span>
-          </a>
-          <a href={cv.href} download={cv.fileName} className={`${styles.cvBtn} ${styles.cvPrimary}`}>
-            <Download size={15} aria-hidden="true" />
-            <span className="t-mono">Download</span>
-            <span className="sr-only">CV</span>
-          </a>
+          <Magnetic>
+            <a href={cv.href} target="_blank" rel="noopener noreferrer" className={styles.cvBtn}>
+              <Eye size={15} aria-hidden="true" />
+              <span className="t-mono">View</span>
+              <span className="sr-only">CV (opens in a new tab)</span>
+            </a>
+          </Magnetic>
+          <Magnetic strength={7}>
+            <a href={cv.href} download={cv.fileName} className={`${styles.cvBtn} ${styles.cvPrimary}`}>
+              <Download size={15} aria-hidden="true" />
+              <span className="t-mono">Download</span>
+              <span className="sr-only">CV</span>
+            </a>
+          </Magnetic>
         </span>
       </Reveal>
 

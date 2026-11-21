@@ -29,6 +29,9 @@ export function Languages() {
             <Reveal as="p" className={styles.level} delay={120 + i * 80}>
               {l.proficiency}
             </Reveal>
+            <Reveal delay={160 + i * 80} className={styles.meter} aria-hidden="true">
+              <span className={styles.meterFill} data-level={l.native ? 'native' : 'pro'} />
+            </Reveal>
           </li>
         ))}
       </ul>

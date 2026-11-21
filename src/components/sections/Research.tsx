@@ -2,7 +2,7 @@ import { research, researchApps } from '../../data/research';
 import { achievementImages } from '../../data/media';
 import type { Certificate } from '../../data/types';
 import { Section, SectionHeader } from '../layout/Section';
-import { MaskText, Reveal } from '../interactions/Reveal';
+import { ClipReveal, MaskText, Reveal } from '../interactions/Reveal';
 import { Expandable } from '../ui/Expandable';
 import { ExtLink } from '../ui/ExtLink';
 import { Objectives, StackList } from '../projects/ProjectDetail';
@@ -71,9 +71,9 @@ export function Research() {
                   </ExtLink>
                 )}
                 {RESEARCH_CERTS[r.num] && (
-                  <div className={styles.certs}>
+                  <ClipReveal className={styles.certs}>
                     <CertificateThumbs items={RESEARCH_CERTS[r.num]} label="Research" />
-                  </div>
+                  </ClipReveal>
                 )}
               </Reveal>
             </div>

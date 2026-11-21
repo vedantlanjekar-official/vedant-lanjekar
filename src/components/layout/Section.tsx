@@ -45,6 +45,9 @@ export function SectionHeader({ id, kicker, aside, layout = 'split', title }: He
         <h2 id={`${id}-title`} className={`t-h2 ${styles.title}`}>
           <MaskText>{title ?? meta.title}</MaskText>
         </h2>
+        <Reveal delay={80} className={styles.titleRule} aria-hidden="true">
+          <span />
+        </Reveal>
         {kicker && (
           <Reveal delay={120} className={styles.kicker}>
             {kicker}

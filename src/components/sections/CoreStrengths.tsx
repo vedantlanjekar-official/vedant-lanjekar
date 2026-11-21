@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import {
   Accessibility,
   ChevronLeft,
@@ -15,7 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { strengths } from '../../data/personal';
-import { prefersReducedMotion } from '../../lib/motion';
+import { canParallax, gsap, prefersReducedMotion } from '../../lib/motion';
 import { Section, SectionHeader } from '../layout/Section';
 import { Reveal } from '../interactions/Reveal';
 import styles from './CoreStrengths.module.css';
@@ -46,6 +46,36 @@ export function CoreStrengths() {
     const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.35 });
     io.observe(el);
     return () => io.disconnect();
+  }, []);
+
+  // Desktop: scrub section progress drives the dial; pauses auto-rotate while scrubbing.
+  useLayoutEffect(() => {
+    if (prefersReducedMotion() || !canParallax()) return;
+    const el = root.current;
+    if (!el) return;
+    const state = { p: 0 };
+    const tween = gsap.to(state, {
+      p: 1,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: el,
+        start: 'top 60%',
+        end: 'bottom 40%',
+        scrub: 0.45,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          if (self.isActive) {
+            setAuto(false);
+            const idx = Math.min(COUNT - 1, Math.floor(self.progress * COUNT));
+            setActive(idx);
+          }
+        },
+      },
+    });
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
   }, []);
 
   const choose = (i: number, focus = false) => {

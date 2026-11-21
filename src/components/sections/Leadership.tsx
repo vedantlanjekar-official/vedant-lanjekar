@@ -3,7 +3,7 @@ import { Building2, Droplet, Leaf } from 'lucide-react';
 import { leadership } from '../../data/personal';
 import { leadershipImages, socialActivityImages } from '../../data/media';
 import { Section, SectionHeader } from '../layout/Section';
-import { MaskText, Reveal } from '../interactions/Reveal';
+import { ClipReveal, MaskText, Reveal } from '../interactions/Reveal';
 import { ImageViewer } from '../ui/ImageViewer';
 import s from './shared.module.css';
 import styles from './Leadership.module.css';
@@ -58,19 +58,21 @@ export function Leadership() {
               </div>
 
               {cert && (
-                <button
-                  type="button"
-                  className={styles.roleCert}
-                  onClick={() => setRoleViewer(roleCerts.indexOf(cert))}
-                  aria-label={`View certificate: ${cert.title}`}
-                >
-                  <span className={styles.roleFrame}>
-                    <img src={cert.image.thumb} alt="" width={cert.image.w} height={cert.image.h} loading="lazy" decoding="async" />
-                  </span>
-                  <span className={styles.roleCap}>
-                    <span className={styles.roleCapTitle}>{cert.title}</span>
-                  </span>
-                </button>
+                <ClipReveal>
+                  <button
+                    type="button"
+                    className={styles.roleCert}
+                    onClick={() => setRoleViewer(roleCerts.indexOf(cert))}
+                    aria-label={`View certificate: ${cert.title}`}
+                  >
+                    <span className={styles.roleFrame}>
+                      <img src={cert.image.thumb} alt="" width={cert.image.w} height={cert.image.h} loading="lazy" decoding="async" />
+                    </span>
+                    <span className={styles.roleCap}>
+                      <span className={styles.roleCapTitle}>{cert.title}</span>
+                    </span>
+                  </button>
+                </ClipReveal>
               )}
             </Reveal>
           );
@@ -104,9 +106,9 @@ export function Leadership() {
                   onClick={() => setViewer(i)}
                   aria-label={`View certificate: ${c.title} — ${c.caption}`}
                 >
-                  <span className={styles.socialFrame}>
+                  <ClipReveal as="span" className={styles.socialFrame} delay={(i % 4) * 40}>
                     <img src={c.image.thumb} alt="" width={c.image.w} height={c.image.h} loading="lazy" decoding="async" />
-                  </span>
+                  </ClipReveal>
                   <span className={styles.socialBody}>
                     <span className={styles.socialMeta}>
                       <span className="t-mono">{String(i + 1).padStart(2, '0')}</span>

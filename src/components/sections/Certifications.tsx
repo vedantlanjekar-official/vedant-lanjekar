@@ -3,7 +3,7 @@ import { Maximize2 } from 'lucide-react';
 import { certifications } from '../../data/certifications';
 import { certificationImages } from '../../data/media';
 import { Section, SectionHeader } from '../layout/Section';
-import { Reveal } from '../interactions/Reveal';
+import { ClipReveal, Reveal } from '../interactions/Reveal';
 import { ImageViewer } from '../ui/ImageViewer';
 import styles from './Certifications.module.css';
 
@@ -57,16 +57,16 @@ export function Certifications() {
                     <span>{c.learning}</span>
                   </span>
                 </span>
-                <span className={styles.thumb} aria-hidden="true">
-                  <img src={items[i].image.thumb} alt="" loading="lazy" decoding="async" />
-                </span>
+                <ClipReveal as="span" className={styles.thumb} delay={(i % 5) * 40}>
+                  <img src={items[i].image.thumb} alt="" loading="lazy" decoding="async" aria-hidden="true" />
+                </ClipReveal>
               </button>
             </Reveal>
           ))}
         </ol>
 
         <div className={styles.previewCol} aria-hidden="true">
-          <div className={styles.preview}>
+          <ClipReveal className={styles.preview}>
             <div className={styles.frame}>
               {items.map((it, i) => (
                 <img
@@ -89,7 +89,7 @@ export function Certifications() {
                 <Maximize2 size={14} />
               </button>
             </div>
-          </div>
+          </ClipReveal>
         </div>
       </div>
 

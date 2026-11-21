@@ -5,7 +5,7 @@ import { SiGithub } from 'react-icons/si';
 import { identity } from '../../data/profile';
 import { contact, cv, profiles } from '../../data/contact';
 import { heroPortrait } from '../../data/media';
-import { gsap, prefersReducedMotion, scrollToId } from '../../lib/motion';
+import { gsap, matchMotion, prefersReducedMotion, scrollToId } from '../../lib/motion';
 import { Magnetic } from '../interactions/Magnetic';
 import styles from './Hero.module.css';
 
@@ -23,8 +23,51 @@ export function Hero({ started }: { started: boolean }) {
   const root = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const portrait = useRef<HTMLDivElement>(null);
+  const portraitInner = useRef<HTMLDivElement>(null);
   const firstLine = useRef<HTMLSpanElement>(null);
   const lastLine = useRef<HTMLSpanElement>(null);
+  const eyebrow = useRef<HTMLParagraphElement>(null);
+  const headline = useRef<HTMLParagraphElement>(null);
+  const lower = useRef<HTMLDivElement>(null);
+  const ctas = useRef<HTMLUListElement>(null);
+  const scrollCue = useRef<HTMLAnchorElement>(null);
+
+  // Cinematic entrance when preloader hands off.
+  useLayoutEffect(() => {
+    if (!started || !root.current) return;
+    if (prefersReducedMotion()) {
+      gsap.set(
+        [portraitInner.current, eyebrow.current, firstLine.current?.firstElementChild, lastLine.current?.firstElementChild, headline.current?.children, lower.current, ctas.current, scrollCue.current],
+        { clearProps: 'all', opacity: 1, y: 0, yPercent: 0, scale: 1 },
+      );
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      const nameSpans = [firstLine.current?.firstElementChild, lastLine.current?.firstElementChild].filter(Boolean);
+      const parts = headline.current ? Array.from(headline.current.querySelectorAll(`.${styles.headPart}`)) : [];
+
+      gsap.set(portraitInner.current, { opacity: 0, scale: 1.06 });
+      gsap.set(eyebrow.current, { opacity: 0, y: 12 });
+      gsap.set(nameSpans, { yPercent: 105 });
+      gsap.set(parts, { opacity: 0, y: 14 });
+      gsap.set(lower.current, { opacity: 0, y: 18 });
+      gsap.set(ctas.current, { opacity: 0, y: 16 });
+      gsap.set(scrollCue.current, { opacity: 0 });
+
+      const portraitOpacity = matchMotion() === 'mobile' ? 0.72 : 1;
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      tl.to(portraitInner.current, { opacity: portraitOpacity, scale: 1, duration: 1.8 }, 0)
+        .to(eyebrow.current, { opacity: 1, y: 0, duration: 0.9 }, 0.2)
+        .to(nameSpans, { yPercent: 0, duration: 1.35, stagger: 0.12 }, 0.28)
+        .to(parts, { opacity: 1, y: 0, duration: 0.85, stagger: 0.08 }, 0.7)
+        .to(lower.current, { opacity: 1, y: 0, duration: 0.95 }, 0.95)
+        .to(ctas.current, { opacity: 1, y: 0, duration: 0.9 }, 1.1)
+        .to(scrollCue.current, { opacity: 1, duration: 0.8 }, 1.35);
+    }, root);
+
+    return () => ctx.revert();
+  }, [started]);
 
   // Scroll-linked exit: content drifts up and dims, portrait recedes,
   // and the two name lines slide apart (first name right, last name left).
@@ -69,22 +112,22 @@ export function Hero({ started }: { started: boolean }) {
   return (
     <section id="top" ref={root} className={styles.hero} data-started={started || undefined} aria-label="Introduction">
       <div ref={portrait} className={styles.portrait}>
-        <div className={styles.portraitInner}>
-        <img
-          src={heroPortrait.thumb}
-          srcSet={`${heroPortrait.thumb} 1100w, ${heroPortrait.large} 2400w`}
-          sizes="(max-width: 900px) 100vw, 64vw"
-          width={heroPortrait.w}
-          height={heroPortrait.h}
-          alt="Vedant Lanjekar, standing in a dark blazer and olive shirt against a black backdrop"
-          {...{ fetchpriority: 'high' }}
-          decoding="async"
-        />
+        <div ref={portraitInner} className={styles.portraitInner}>
+          <img
+            src={heroPortrait.thumb}
+            srcSet={`${heroPortrait.thumb} 1100w, ${heroPortrait.large} 2400w`}
+            sizes="(max-width: 900px) 100vw, 64vw"
+            width={heroPortrait.w}
+            height={heroPortrait.h}
+            alt="Vedant Lanjekar, standing in a dark blazer and olive shirt against a black backdrop"
+            {...{ fetchpriority: 'high' }}
+            decoding="async"
+          />
         </div>
       </div>
 
       <div ref={content} className={`container ${styles.content}`}>
-        <p className={styles.eyebrow}>
+        <p ref={eyebrow} className={styles.eyebrow}>
           <span className={styles.dot} aria-hidden="true" />
           <span>{contact.location}</span>
         </p>
@@ -98,7 +141,7 @@ export function Hero({ started }: { started: boolean }) {
           </span>
         </h1>
 
-        <p className={styles.headline}>
+        <p ref={headline} className={styles.headline}>
           {identity.headlineParts.map((part, i) => (
             <span key={part} className={styles.headPart} style={{ ['--i' as string]: i }}>
               {i > 0 && (
@@ -111,11 +154,11 @@ export function Hero({ started }: { started: boolean }) {
           ))}
         </p>
 
-        <div className={styles.lower}>
+        <div ref={lower} className={styles.lower}>
           <p className={styles.tagline}>{identity.tagline}</p>
         </div>
 
-        <ul className={styles.ctas} aria-label="Contact and profiles">
+        <ul ref={ctas} className={styles.ctas} aria-label="Contact and profiles">
           {QUICK_LINKS.map(({ label, href, Icon, external }) => (
             <li key={href}>
               <Magnetic>
@@ -132,7 +175,7 @@ export function Hero({ started }: { started: boolean }) {
             </li>
           ))}
           <li>
-            <Magnetic>
+            <Magnetic strength={8}>
               <a href={cv.href} download={cv.fileName} className={styles.cvLink}>
                 <Download size={16} aria-hidden="true" />
                 <span className="t-mono">Download CV</span>
@@ -142,7 +185,13 @@ export function Hero({ started }: { started: boolean }) {
         </ul>
       </div>
 
-      <a href="#profile" className={styles.scroll} onClick={go('profile')} aria-label="Scroll to Professional Profile">
+      <a
+        ref={scrollCue}
+        href="#profile"
+        className={styles.scroll}
+        onClick={go('profile')}
+        aria-label="Scroll to Professional Profile"
+      >
         <span className={styles.scrollLine} aria-hidden="true" />
         <span className="t-mono">Scroll</span>
       </a>

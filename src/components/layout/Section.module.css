@@ -52,6 +52,14 @@
   text-wrap: balance;
 }
 
+.titleRule {
+  width: min(4.5rem, 18%);
+  height: 2px;
+  margin-top: 1.15rem;
+  background: linear-gradient(90deg, var(--c-accent), transparent);
+  transform-origin: left center;
+}
+
 .kicker {
   margin-top: 1.5rem;
   max-width: 52ch;

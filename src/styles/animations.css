@@ -1,15 +1,31 @@
 [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 28px, 0);
-  transition:
-    opacity var(--dur-slow) var(--ease-out),
-    transform var(--dur-slow) var(--ease-out);
-  transition-delay: var(--reveal-delay, 0ms);
+  transform: translate3d(0, var(--reveal-y, 36px), 0);
 }
 
 [data-reveal].is-in {
   opacity: 1;
   transform: none;
+}
+
+.clip-reveal {
+  display: block;
+  overflow: hidden;
+  will-change: clip-path, transform, opacity;
+}
+
+.clip-reveal.is-in {
+  will-change: auto;
+}
+
+.split-heading .split-word-wrap {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.split-heading .split-word {
+  display: inline-block;
 }
 
 .line-mask {
@@ -21,9 +37,6 @@
 
 .line-mask > span {
   display: inline-block;
-  transform: translate3d(0, 105%, 0);
-  transition: transform 1.2s var(--ease-out);
-  transition-delay: var(--reveal-delay, 0ms);
 }
 
 .is-in .line-mask > span,
@@ -76,15 +89,23 @@
   }
 
   [data-reveal],
-  .line-mask > span {
-    opacity: 1;
-    transform: none;
+  .line-mask > span,
+  .clip-reveal,
+  .split-heading .split-word {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    filter: none !important;
   }
 }
 
 html.reduce-motion [data-reveal],
-html.reduce-motion .line-mask > span {
+html.reduce-motion .line-mask > span,
+html.reduce-motion .clip-reveal,
+html.reduce-motion .split-heading .split-word {
   opacity: 1 !important;
   transform: none !important;
+  clip-path: none !important;
+  filter: none !important;
   transition: none !important;
 }

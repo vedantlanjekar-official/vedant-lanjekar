@@ -1,15 +1,56 @@
+import { useLayoutEffect, useRef } from 'react';
 import { focus, identity, summary } from '../../data/profile';
 import { profilePortrait } from '../../data/media';
+import { canParallax, gsap, prefersReducedMotion } from '../../lib/motion';
 import { Section, SectionHeader } from '../layout/Section';
-import { MaskText, Reveal } from '../interactions/Reveal';
+import { ClipReveal, MaskText, Reveal } from '../interactions/Reveal';
 import { TaglineObject } from '../interactions/TaglineObject';
 import styles from './ProfessionalProfile.module.css';
 
 export function ProfessionalProfile() {
+  const portrait = useRef<HTMLElement>(null);
+  const scan = useRef<HTMLSpanElement>(null);
+
+  useLayoutEffect(() => {
+    if (prefersReducedMotion() || !canParallax()) return;
+    const ctx = gsap.context(() => {
+      if (portrait.current) {
+        gsap.to(portrait.current, {
+          yPercent: -8,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: portrait.current,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.7,
+            invalidateOnRefresh: true,
+          },
+        });
+      }
+      if (scan.current) {
+        gsap.fromTo(
+          scan.current,
+          { yPercent: -20 },
+          {
+            yPercent: 120,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: scan.current.parentElement,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          },
+        );
+      }
+    });
+    return () => ctx.revert();
+  }, []);
+
   return (
     <Section id="profile" className={styles.section}>
       <div className={styles.techBg} aria-hidden="true">
-        <span className={styles.scanline} />
+        <span ref={scan} className={styles.scanline} />
       </div>
 
       <SectionHeader
@@ -30,8 +71,8 @@ export function ProfessionalProfile() {
       />
 
       <div className={styles.summaryGrid}>
-        <Reveal className={styles.portraitWrap}>
-          <figure className={styles.portrait}>
+        <ClipReveal className={styles.portraitWrap}>
+          <figure ref={portrait} className={styles.portrait}>
             <img
               src={profilePortrait.thumb}
               srcSet={`${profilePortrait.thumb} 800w, ${profilePortrait.large} 1600w`}
@@ -47,7 +88,7 @@ export function ProfessionalProfile() {
               <span>Professional Summary</span>
             </figcaption>
           </figure>
-        </Reveal>
+        </ClipReveal>
 
         <div className={styles.summary}>
           <Reveal as="p" className={styles.lead}>

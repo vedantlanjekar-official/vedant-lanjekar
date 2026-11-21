@@ -1,6 +1,6 @@
 import { interests } from '../../data/personal';
 import { Section, SectionHeader } from '../layout/Section';
-import { Reveal } from '../interactions/Reveal';
+import { MaskText, Reveal } from '../interactions/Reveal';
 import { ExtLink } from '../ui/ExtLink';
 import styles from './Interests.module.css';
 
@@ -10,9 +10,11 @@ export function Interests() {
       <SectionHeader id="interests" layout="split" />
       <ol className={styles.grid}>
         {interests.map((it, i) => (
-          <Reveal as="li" key={it.num} className={styles.item} delay={(i % 3) * 80}>
+          <Reveal as="li" key={it.num} className={styles.item} delay={(i % 3) * 80} blur>
             <span className={styles.num}>{it.num}</span>
-            <h3 className={styles.title}>{it.title}</h3>
+            <h3 className={styles.title}>
+              <MaskText delay={(i % 3) * 80}>{it.title}</MaskText>
+            </h3>
             <ul className={styles.points}>
               {it.points.map((p, pi) => (
                 <li key={p}>

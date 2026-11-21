@@ -4,7 +4,7 @@ import { experience } from '../../data/experience';
 import { logo } from '../../data/media';
 import { gsap, prefersReducedMotion } from '../../lib/motion';
 import { Section, SectionHeader } from '../layout/Section';
-import { MaskText, Reveal } from '../interactions/Reveal';
+import { ClipReveal, MaskText, Reveal } from '../interactions/Reveal';
 import { ExtLink } from '../ui/ExtLink';
 import s from './shared.module.css';
 import styles from './Experience.module.css';
@@ -48,7 +48,7 @@ export function Experience() {
               <div className={styles.side}>
                 <div className={styles.sideSticky}>
                   <Reveal className={styles.num}>{x.num}</Reveal>
-                  <Reveal delay={80} className={styles.logos}>
+                  <ClipReveal delay={80} className={styles.logos}>
                     {x.logos.map((k) => (
                       <span key={k} className={styles.logoPlate}>
                         <img src={logo[k].thumb} alt={LOGO_ALT[k]} loading="lazy" decoding="async" />
@@ -59,7 +59,7 @@ export function Experience() {
                         {w}
                       </span>
                     ))}
-                  </Reveal>
+                  </ClipReveal>
                   <Reveal delay={120} className={styles.when}>
                     <span className={styles.duration}>{x.duration}</span>
                     <span className="t-mono">{x.workMode}</span>

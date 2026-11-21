@@ -2,9 +2,9 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { achievementGroups, achievementsSummary, prizeMoney } from '../../data/achievements';
 import { achievementArchive, achievementImages } from '../../data/media';
 import type { Certificate } from '../../data/types';
-import { gsap, prefersReducedMotion } from '../../lib/motion';
+import { canParallax, countUp, gsap, prefersReducedMotion } from '../../lib/motion';
 import { Section, SectionHeader } from '../layout/Section';
-import { MaskText, Reveal } from '../interactions/Reveal';
+import { ClipReveal, Reveal } from '../interactions/Reveal';
 import { ImageViewer } from '../ui/ImageViewer';
 import styles from './Achievements.module.css';
 
@@ -46,11 +46,13 @@ function Row({ num, event, recognition, details, position, level, cert, onView }
         </div>
       )}
       {cert && onView && (
-        <button type="button" className={styles.cert} onClick={onView} aria-label={`View certificate: ${cert.title}`}>
-          <span className={styles.certFrame}>
-            <img src={cert.image.thumb} alt="" width={cert.image.w} height={cert.image.h} loading="lazy" decoding="async" />
-          </span>
-        </button>
+        <ClipReveal as="span">
+          <button type="button" className={styles.cert} onClick={onView} aria-label={`View certificate: ${cert.title}`}>
+            <span className={styles.certFrame}>
+              <img src={cert.image.thumb} alt="" width={cert.image.w} height={cert.image.h} loading="lazy" decoding="async" />
+            </span>
+          </button>
+        </ClipReveal>
       )}
     </div>
   );
@@ -67,17 +69,43 @@ export function Achievements() {
 
   useLayoutEffect(() => {
     if (prefersReducedMotion()) return;
+    const amountEl = prize.current?.querySelector<HTMLElement>(`.${styles.amount}`);
     const ctx = gsap.context(() => {
-      gsap.fromTo(
-        prize.current,
-        { xPercent: -6 },
-        { xPercent: 4, ease: 'none', scrollTrigger: { trigger: prize.current, start: 'top bottom', end: 'bottom top', scrub: true } },
-      );
+      if (canParallax() && prize.current) {
+        gsap.fromTo(
+          prize.current,
+          { xPercent: -6 },
+          {
+            xPercent: 4,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: prize.current,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          },
+        );
+      }
+      if (amountEl) {
+        countUp(amountEl, 154500, { prefix: '₹', suffix: '+', duration: 1.8 });
+      }
       gsap.utils.toArray<HTMLElement>(`.${styles.groupFill}`).forEach((el) => {
         gsap.fromTo(
           el,
           { scaleY: 0 },
-          { scaleY: 1, ease: 'none', scrollTrigger: { trigger: el.parentElement, start: 'top 70%', end: 'bottom 70%', scrub: true } },
+          {
+            scaleY: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: el.parentElement,
+              start: 'top 70%',
+              end: 'bottom 70%',
+              scrub: true,
+              invalidateOnRefresh: true,
+            },
+          },
         );
       });
     }, root);
@@ -91,9 +119,9 @@ export function Achievements() {
 
         <div className={styles.prizeWrap}>
           <div ref={prize} className={styles.prize}>
-            <MaskText as="span" className={styles.amount}>
+            <span className={styles.amount} aria-label={prizeMoney.amount}>
               {prizeMoney.amount}
-            </MaskText>
+            </span>
           </div>
           <Reveal className={styles.prizeLabel}>
             <span className={styles.prizeDot} aria-hidden="true" />

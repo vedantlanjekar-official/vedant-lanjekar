@@ -18,7 +18,7 @@
 
 .bar[data-visible] {
   transform: none;
-  transition-delay: 1.3s, 0s, 0s;
+  transition-delay: 0.85s, 0s, 0s;
 }
 
 .bar[data-scrolled] {
