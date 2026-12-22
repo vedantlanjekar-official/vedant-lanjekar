@@ -5,7 +5,7 @@ export const contact = {
   location: 'Panvel, Maharashtra, India',
 };
 
-/** Copied from CV.pdf in the project root by scripts/build-assets.mjs. */
+/** Copied from Resume.pdf in the project root by scripts/build-assets.mjs. */
 export const cv = {
   href: '/media/documents/Vedant-Lanjekar-CV.pdf',
   fileName: 'Vedant-Lanjekar-CV.pdf',

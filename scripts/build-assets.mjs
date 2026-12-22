@@ -130,7 +130,7 @@ async function buildSocialAssets() {
 }
 
 /** Documents published as-is (source file in the project root -> public path). */
-const DOCUMENTS = [{ file: 'CV.pdf', out: 'documents/Vedant-Lanjekar-CV.pdf' }];
+const DOCUMENTS = [{ file: 'Resume.pdf', out: 'documents/Vedant-Lanjekar-CV.pdf' }];
 
 async function copyDocuments() {
   for (const d of DOCUMENTS) {
